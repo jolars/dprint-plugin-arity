@@ -92,7 +92,7 @@ dependencies = [
 
 [[package]]
 name = "dprint-plugin-arity"
-version = "1.2.2"
+version = "1.2.3"
 dependencies = [
  "arity-formatter",
  "dprint-core",

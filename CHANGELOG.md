@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.3](https://github.com/jolars/dprint-plugin-arity/compare/v1.2.2...v1.2.3) (2026-12-01)
+
+### Bug Fixes
+
+- **deps:** upgrade `dprint-core` to 0.78.0 ([`76a2fcd`](https://github.com/jolars/dprint-plugin-arity/commit/76a2fcdb04d13e0fa5f135cfe2e9cb87421f9478))
+
 ## [1.2.2](https://github.com/jolars/dprint-plugin-arity/compare/v1.2.1...v1.2.2) (2026-11-26)
 
 ### Bug Fixes
