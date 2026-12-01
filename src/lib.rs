@@ -272,6 +272,7 @@ impl SyncPluginHandler<Configuration> for ArityHandler {
             ),
             update_url: Some("https://plugins.dprint.dev/jolars/arity/latest.json".to_string()),
             supports_range_formatting: true,
+            skip_stable_format: false,
         }
     }
 
