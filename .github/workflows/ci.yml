@@ -12,6 +12,8 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # Update alongside the plugin's arity-formatter dependency.
+  ARITY_CLI_TAG: v1.0.0
 
 jobs:
   build-and-smoke:
@@ -66,10 +68,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          TAG=$(gh release list --repo jolars/arity --limit 50 \
-            --json tagName --jq '[.[].tagName | select(test("^v[0-9]"))][0]')
-          echo "Using arity $TAG"
-          gh release download "$TAG" --repo jolars/arity \
+          gh release download "$ARITY_CLI_TAG" --repo jolars/arity \
             --pattern 'arity-x86_64-unknown-linux-gnu.tar.gz'
           mkdir -p cli && tar -xzf arity-x86_64-unknown-linux-gnu.tar.gz -C cli
           find cli -type f -name arity -exec install -m755 {} "$RUNNER_TEMP/arity" \;
@@ -103,16 +102,14 @@ jobs:
 
           cp sample.R via_cli.R
           "$RUNNER_TEMP/arity" format via_cli.R
-          dprint fmt
+          dprint fmt sample.R
 
           echo "::group::plugin vs CLI"
           diff sample.R via_cli.R
           echo "::endgroup::"
 
-          cp sample.R first_pass.R
-          dprint fmt
           echo "::group::idempotence"
-          diff first_pass.R sample.R
+          dprint check sample.R
           echo "::endgroup::"
 
   versionary:

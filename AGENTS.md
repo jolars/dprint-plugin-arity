@@ -43,9 +43,10 @@ is in sync (regenerate with `UPDATE_SCHEMA=1 cargo test`) and that the
 
 Beyond the unit tests, correctness is enforced in CI
 (`.github/workflows/ci.yml`) by a **parity + idempotence smoke test**: it builds
-the wasm plugin, downloads the latest arity CLI release, formats the same sample
+the wasm plugin, downloads the arity CLI release pinned in CI
+(with the same formatter version), formats the same sample
 through both, and `diff`s the outputs (they must be byte-identical), then
-re-runs `dprint fmt` to confirm stability. When changing config mapping, mirror
+runs `dprint check` to confirm stability. When changing config mapping, mirror
 this locally. **The plugin must stay byte-for-byte identical to the CLI for
 equivalent settings** — that is the only invariant that matters here.
 
@@ -70,12 +71,9 @@ Everything lives in `src/lib.rs`:
   global falls back to `auto`.
 - `build_style` / `build_parse_options` — the whole config mapping.
   `ParseOptions` is `#[non_exhaustive]`, so it must be built via its builder.
-- `format_text_range` — the range-format path. Two things are easy to get wrong
-  here and are covered by tests: `arity_formatter::format_range` **widens** the
-  requested range to node boundaries and reports what it actually covered (so
-  splice over the *returned* range, not the requested one), and it **applies**
-  the configured line ending to its text (so applying it again creates doubled
-  CRLF sequences).
+- `format_text_range` uses `arity_formatter::format_source_range_with_options`
+  and applies the returned byte-range edit. The formatter handles selection
+  widening and line endings.
 - `SyncPluginHandler` impl — `resolve_config` reads the dprint globals and
   validates; `format` decodes UTF-8, dispatches to
   `arity_formatter::format_with_options` (whole file) or `format_text_range`

@@ -16,13 +16,13 @@ Add the plugin with the dprint CLI:
 dprint config add jolars/arity
 ```
 
-This adds a versioned, checksummed entry under `plugins` in your `dprint.json`:
+This adds a versioned URL under `plugins` in your `dprint.json`:
 
 ```jsonc
 {
   "arity": {},
   "plugins": [
-    "https://plugins.dprint.dev/jolars/arity-x.x.x.wasm@<checksum>"
+    "https://plugins.dprint.dev/jolars/arity-v1.3.0.wasm"
   ]
 }
 ```
@@ -32,6 +32,9 @@ Then format:
 ```bash
 dprint fmt
 ```
+
+Plugin 1.3.0 embeds `arity-formatter` 1.0.0, the version used by the
+Arity 1.0.0 CLI.
 
 ## Configuration
 

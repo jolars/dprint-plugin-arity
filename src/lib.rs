@@ -7,7 +7,6 @@
 //! is entirely arity's business.
 
 use arity_formatter::parser::ParseOptions;
-use arity_formatter::rowan::{TextRange, TextSize};
 use arity_formatter::{FormatStyle, LineEnding};
 use dprint_core::configuration::{
     ConfigKeyMap, ConfigurationDiagnostic, GlobalConfiguration, NewLineKind,
@@ -134,12 +133,11 @@ fn default_line_ending(global_config: &GlobalConfiguration) -> String {
 fn build_style(cfg: &Configuration) -> FormatStyle {
     // Diagnostics were already reported at resolve time; discard them here.
     let mut throwaway = Vec::new();
-    FormatStyle {
-        line_width: cfg.line_width as usize,
-        indent_width: cfg.indent_width as usize,
-        line_ending: parse_line_ending(&cfg.line_ending, &mut throwaway),
-        roxygen: cfg.roxygen,
-    }
+    FormatStyle::default()
+        .with_line_width(cfg.line_width as usize)
+        .with_indent_width(cfg.indent_width as usize)
+        .with_line_ending(parse_line_ending(&cfg.line_ending, &mut throwaway))
+        .with_roxygen(cfg.roxygen)
 }
 
 fn build_parse_options(cfg: &Configuration) -> ParseOptions {
@@ -152,56 +150,23 @@ fn format_error(err: &arity_formatter::FormatError) -> FormatError {
     FormatError::new(err.to_string())
 }
 
-/// Reports a parse failure the same way [`arity_formatter::FormatError`] does,
-/// so the range path and the whole-file path produce identical messages.
-fn parse_error(count: usize) -> FormatError {
-    format_error(&arity_formatter::FormatError::ParseErrors { count })
-}
-
-/// Formats only `range`, splicing the result back into `text`.
-///
-/// `format_range` widens the requested range to node boundaries and reports
-/// what it covered, so the splice must use the returned range. It also applies
-/// the configured line ending to its text before returning.
+/// Formats the selected statements and applies the returned byte-range edit.
 fn format_text_range(
     text: &str,
     range: std::ops::Range<usize>,
     style: FormatStyle,
     parse_options: &ParseOptions,
 ) -> Result<Option<String>, FormatError> {
-    let start = TextSize::try_from(range.start)
-        .map_err(|_| FormatError::new("format range start does not fit in the file"))?;
-    let end = TextSize::try_from(range.end)
-        .map_err(|_| FormatError::new("format range end does not fit in the file"))?;
-    if start > end {
-        return Err(FormatError::new("format range start is after its end"));
-    }
-    if usize::from(end) > text.len() {
-        return Err(FormatError::new(
-            "format range extends past the end of file",
-        ));
-    }
-
-    let parsed = arity_formatter::parser::parse_with_options(text, parse_options);
-    if !parsed.diagnostics.is_empty() {
-        return Err(parse_error(parsed.diagnostics.len()));
-    }
-
-    let Some(formatted) =
-        arity_formatter::format_range(&parsed.cst, TextRange::new(start, end), style, text)
-            .map_err(|e| format_error(&e))?
+    let Some(edit) =
+        arity_formatter::format_source_range_with_options(text, range, style, parse_options)
+            .map_err(|error| FormatError::new(error.to_string()))?
     else {
         return Ok(None);
     };
 
-    let replaced_start = usize::from(formatted.range.start());
-    let replaced_end = usize::from(formatted.range.end());
-
-    let mut out = String::with_capacity(text.len());
-    out.push_str(&text[..replaced_start]);
-    out.push_str(&formatted.text);
-    out.push_str(&text[replaced_end..]);
-    Ok(Some(out))
+    let mut formatted = text.to_owned();
+    formatted.replace_range(edit.range, &edit.text);
+    Ok(Some(formatted))
 }
 
 impl SyncPluginHandler<Configuration> for ArityHandler {
