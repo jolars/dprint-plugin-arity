@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.0](https://github.com/jolars/dprint-plugin-arity/compare/v1.2.3...v1.3.0) (2026-12-14)
+
+### Features
+
+- update `arity-formatter` to 1.0.0 ([`212c5d7`](https://github.com/jolars/dprint-plugin-arity/commit/212c5d7f3cde2512e26063d165499a17cfa49342))
+
 ## [1.2.3](https://github.com/jolars/dprint-plugin-arity/compare/v1.2.2...v1.2.3) (2026-12-01)
 
 ### Bug Fixes
