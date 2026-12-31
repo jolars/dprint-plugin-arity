@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.1](https://github.com/jolars/dprint-plugin-arity/compare/v1.3.0...v1.3.1) (2026-12-31)
+
+### Bug Fixes
+
+- update rust crate arity-formatter to 1.0.1 (#32) ([`aecf3bb`](https://github.com/jolars/dprint-plugin-arity/commit/aecf3bbb89a75307a2040b9b66e4803f30a76782))
+
 ## [1.3.0](https://github.com/jolars/dprint-plugin-arity/compare/v1.2.3...v1.3.0) (2026-12-14)
 
 ### Features
